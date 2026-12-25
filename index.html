@@ -91,11 +91,16 @@ function render(){
  $('#app').innerHTML=h;
 }
 function catChips(sel,attr,list){return'<div class="chips">'+list.map(function(c){return'<button class="chip '+(sel==c?'on':'')+'" data-'+attr+'="'+c+'"><span style="color:'+(sel==c?'inherit':col(c))+'">●</span> '+CATS[c][0]+'</button>'}).join('')+'</div>'}
-
+function examDate(){var x=S.exam;if(!x){try{x=localStorage.getItem('examDate')}catch(e){}}return x||'2027-08-01'}
+function examHTML(){
+ var x=examDate(),n=Math.round((new Date(x+'T00:00')-new Date(today()+'T00:00'))/86400000);
+ return'<div class="card" style="margin-bottom:14px"><b style="font-size:24px">'+(n>0?n+(n==1?' day':' days')+' to your exam':n==0?'Exam day':'Set your exam date')+'</b><br><label>Exam date <input type="date" id="exd" value="'+x+'"></label></div>';
+}
+document.addEventListener('change',function(e){if(e.target.id=='exd'&&e.target.value){S.exam=e.target.value;save();render()}});
 function vToday(){
  var ts=tasks(),done=ts.filter(function(t){return t.d}).length;
  var d=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
- var h='<h1>Today</h1><p class="sub">'+d+'</p><div id="clsbox">'+clsHTML()+'</div>';
+  var h='<h1>Today</h1><p class="sub">'+d+'</p>'+examHTML()+'<div id="clsbox">'+clsHTML()+'</div>';
  h+='<div class="stats"><div class="card"><b>'+done+'/'+ts.length+'</b><span>tasks done</span></div><div class="card"><b>'+focusMin()+'</b><span>focus minutes</span></div></div>';
  h+='<div class="card" style="padding:0">';
  if(!ts.length)h+='<div class="empty">Nothing planned yet. Add your first task below, or load a starter day.</div>';
@@ -198,24 +203,6 @@ document.addEventListener('keydown',function(e){
 render();
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})});
 </script>
-<div id="examcount" style="max-width:528px;margin:12px auto;padding:12px;border:1px solid #8886;border-radius:14px">
-  <b id="examdays" style="font-size:24px"></b><br>
-  <label>Exam date <input type="date" id="examdate"></label>
-</div>
-<script>
-(function(){
-  var box=document.getElementById('examcount'),inp=document.getElementById('examdate');
-  document.body.prepend(box);
-  try{inp.value=localStorage.getItem('examDate')}catch(e){}
-  if(!inp.value)inp.value='2027-08-01';
-  function show(){
-    var n=Math.ceil((new Date(inp.value+'T00:00')-new Date())/86400000);
-    document.getElementById('examdays').textContent=n>0?n+(n==1?' day':' days')+' to your exam':n==0?'Exam day':'Set your exam date';
-  }
-  inp.onchange=function(){try{localStorage.setItem('examDate',inp.value)}catch(e){}show()};
-  show();
-  setInterval(show,60000);
-})();
-</script>
+
 </body>
 </html>
