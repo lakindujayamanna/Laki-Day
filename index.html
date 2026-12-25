@@ -198,5 +198,24 @@ document.addEventListener('keydown',function(e){
 render();
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})});
 </script>
+<div id="examcount" style="max-width:528px;margin:12px auto;padding:12px;border:1px solid #8886;border-radius:14px">
+  <b id="examdays" style="font-size:24px"></b><br>
+  <label>Exam date <input type="date" id="examdate"></label>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('examcount'),inp=document.getElementById('examdate');
+  document.body.prepend(box);
+  try{inp.value=localStorage.getItem('examDate')}catch(e){}
+  if(!inp.value)inp.value='2027-08-01';
+  function show(){
+    var n=Math.ceil((new Date(inp.value+'T00:00')-new Date())/86400000);
+    document.getElementById('examdays').textContent=n>0?n+(n==1?' day':' days')+' to your exam':n==0?'Exam day':'Set your exam date';
+  }
+  inp.onchange=function(){try{localStorage.setItem('examDate',inp.value)}catch(e){}show()};
+  show();
+  setInterval(show,60000);
+})();
+</script>
 </body>
 </html>
